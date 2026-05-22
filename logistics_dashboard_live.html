@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MTD Performance ILM-TKN · Logistics Dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:#f5f5f3;color:#1a1a1a;padding:20px;}
+:root{--text:#1a1a1a;--text2:#6b6b6b;--bg:#ffffff;--bg2:#f0ede6;--border:rgba(0,0,0,0.1);--blue:#185FA5;--green:#1D9E75;--orange:#EF9F27;--red:#E24B4A;--r8:8px;--r12:12px;}
+.page{max-width:1080px;margin:0 auto;}
+.top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+.top-title{font-size:16px;font-weight:600;}
+.top-sub{font-size:12px;color:var(--text2);margin-top:3px;}
+.period-badge{background:var(--blue);color:#fff;font-size:11px;font-weight:500;padding:4px 10px;border-radius:99px;}
+.kpi-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px;}
+.kpi{background:var(--bg2);border-radius:var(--r8);padding:12px 14px;}
+.kpi-lbl{font-size:11px;color:var(--text2);margin-bottom:5px;display:flex;align-items:center;gap:4px;}
+.kpi-val{font-size:18px;font-weight:500;}
+.kpi-sub{font-size:11px;margin-top:3px;}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
+.tab{padding:6px 14px;font-size:12px;font-weight:500;border:1px solid var(--border);border-radius:var(--r8);background:var(--bg);color:var(--text2);cursor:pointer;font-family:'Inter',sans-serif;transition:.15s;}
+.tab.active{background:var(--blue);color:#fff;border-color:var(--blue);}
+.tab:hover:not(.active){background:var(--bg2);}
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--r12);padding:14px 16px;margin-bottom:12px;}
+.card-title{font-size:13px;font-weight:500;margin-bottom:12px;}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px;}
+.store-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.sbtn{padding:4px 10px;font-size:12px;border:0.5px solid var(--border);border-radius:var(--r8);background:var(--bg);color:var(--text2);cursor:pointer;font-family:'Inter',sans-serif;}
+.sbtn.active{background:var(--blue);color:#fff;border-color:var(--blue);}
+.sbtn:hover:not(.active){background:var(--bg2);}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
+.mgrid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.mbox{background:var(--bg2);border-radius:var(--r8);padding:10px 12px;}
+.mbox-lbl{font-size:11px;color:var(--text2);margin-bottom:3px;}
+.mbox-val{font-size:15px;font-weight:500;}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.tbl th{text-align:left;font-weight:500;color:var(--text2);padding:5px 8px;border-bottom:1px solid var(--border);font-size:11px;}
+.tbl td{padding:6px 8px;border-bottom:0.5px solid var(--border);}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:var(--bg2);}
+.tbl .total td{font-weight:600;background:var(--bg2);}
+.leg{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px;font-size:11px;color:var(--text2);}
+.leg span{display:flex;align-items:center;gap:4px;}
+.dot{width:10px;height:10px;border-radius:2px;display:inline-block;}
+.badge{font-size:10px;padding:2px 6px;border-radius:99px;font-weight:500;}
+.ok{background:#EAF3DE;color:#3B6D11;}
+.warn{background:#FAEEDA;color:#633806;}
+.bad{background:#FCEBEB;color:#A32D2D;}
+.divider{border:none;border-top:0.5px solid var(--border);margin:10px 0;}
+.tg-bar-wrap{background:#e8e5de;border-radius:99px;height:7px;overflow:hidden;margin-top:5px;}
+.tg-bar-fg{height:100%;border-radius:99px;}
+/* Overview grid */
+.ov-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.ov-box{background:var(--bg2);border-radius:var(--r8);padding:12px 14px;}
+.ov-lbl{font-size:11px;color:var(--text2);margin-bottom:4px;}
+.ov-val{font-size:17px;font-weight:500;}
+.ov-sub{font-size:11px;margin-top:3px;}
+/* Supervisor summary cards */
+.sup-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.sup-card{background:var(--bg);border-radius:var(--r12);border:0.5px solid var(--border);padding:12px 14px;}
+.sup-name{font-size:12px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.sup-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:4px 0;border-bottom:0.5px solid var(--border);}
+.sup-row:last-child{border-bottom:none;}
+@media(max-width:700px){.kpi-row{grid-template-columns:repeat(3,1fr);}.two{grid-template-columns:1fr;}.three{grid-template-columns:1fr;}.mgrid{grid-template-columns:repeat(2,1fr);}.mgrid4{grid-template-columns:repeat(2,1fr);}.ov-grid{grid-template-columns:repeat(2,1fr);}.sup-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="top">
+  <div>
+    <div class="top-title">MTD Performance ILM-TKN · Logistics Dashboard</div>
+    <div class="top-sub">ข้อมูล 1–18 พ.ค. 2569 · รวม 13 สาขา</div>
+  </div>
+  <span class="period-badge">1–18 พ.ค. 69</span>
+</div>
+
+<div class="kpi-row">
+  <div class="kpi"><div class="kpi-lbl"><i class="ti ti-truck"></i>Offline Actual</div><div class="kpi-val" style="color:var(--blue);">66.8M</div><div class="kpi-sub" style="color:var(--text2);">TG 99.4M</div></div>
+  <div class="kpi"><div class="kpi-lbl"><i class="ti ti-target"></i>%Achieve Offline</div><div class="kpi-val" style="color:var(--orange);">67.2%</div><div class="kpi-sub" style="color:var(--text2);">ยอดรวม 13 สาขา</div></div>
+  <div class="kpi"><div class="kpi-lbl"><i class="ti ti-world"></i>Online Actual</div><div class="kpi-val" style="color:#378ADD;">20.9M</div><div class="kpi-sub" style="color:var(--text2);">TG 34.0M</div></div>
+  <div class="kpi"><div class="kpi-lbl"><i class="ti ti-target"></i>%Achieve Online</div><div class="kpi-val" style="color:var(--orange);">61.5%</div><div class="kpi-sub" style="color:var(--text2);">ยอดรวม 13 สาขา</div></div>
+  <div class="kpi"><div class="kpi-lbl"><i class="ti ti-clock"></i>AVG Setup Time</div><div class="kpi-val">292 <span style="font-size:12px;font-weight:400;">นาที</span></div><div class="kpi-sub" style="color:var(--text2);">เฉลี่ยทุกสาขา</div></div>
+  <div class="kpi"><div class="kpi-lbl"><i class="ti ti-package"></i>AVG Ship+Repair</div><div class="kpi-val">3.4</div><div class="kpi-sub" style="color:var(--text2);">เฉลี่ยทุกสาขา</div></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('all',this)">ภาพรวม 13 สาขา</button>
+  <button class="tab" onclick="switchTab('sasirach',this)">Sasirach (2 สาขา)</button>
+  <button class="tab" onclick="switchTab('jirawan',this)">Jirawan (6 สาขา)</button>
+  <button class="tab" onclick="switchTab('panchalisa',this)">Panchalisa (5 สาขา)</button>
+</div>
+
+<!-- All overview panel -->
+<div id="panelAll">
+  <!-- Overview KPIs by channel -->
+  <div class="ov-grid">
+    <div class="ov-box"><div class="ov-lbl">สาขาที่ถึงเป้า Offline (≥90%)</div><div class="ov-val" style="color:var(--green);">1 สาขา</div><div class="ov-sub" style="color:var(--text2);">NM (90.1%)</div></div>
+    <div class="ov-box"><div class="ov-lbl">สาขาใกล้เป้า Offline (70–89%)</div><div class="ov-val" style="color:var(--orange);">6 สาขา</div><div class="ov-sub" style="color:var(--text2);">CH, PY, RY, SA, CT, NT</div></div>
+    <div class="ov-box"><div class="ov-lbl">สาขาต้องเร่ง Offline (&lt;70%)</div><div class="ov-val" style="color:var(--red);">6 สาขา</div><div class="ov-sub" style="color:var(--text2);">HH, UD, KK, UN2, SR, CS</div></div>
+    <div class="ov-box"><div class="ov-lbl">Setup Time ≥255 นาที</div><div class="ov-val" style="color:var(--green);">10 สาขา</div><div class="ov-sub" style="color:var(--red);">ต้องปรับ: HH, SR, CS</div></div>
+  </div>
+
+  <!-- Supervisor summary -->
+  <div class="sup-grid">
+    <div class="sup-card">
+      <div class="sup-name"><span style="width:10px;height:10px;border-radius:50%;background:#185FA5;display:inline-block;"></span>Sasirach · 2 สาขา</div>
+      <div class="sup-row"><span style="color:var(--text2);">Offline Actual</span><span>8.66M / TG 14.55M</span></div>
+      <div class="sup-row"><span style="color:var(--text2);">%Achieve Offline</span><span><span class="badge warn">59.5%</span></span></div>
+      <div class="sup-row"><span style="color:var(--text2);">Online Actual</span><span>2.50M / TG 2.50M</span></div>
+      <div class="sup-row"><span style="color:var(--text2);">%Achieve Online</span><span><span class="badge warn">99.9%</span></span></div>
+      <div class="sup-row"><span style="color:var(--text2);">AVG Setup Time</span><span>253 นาที</span></div>
+    </div>
+    <div class="sup-card">
+      <div class="sup-name"><span style="width:10px;height:10px;border-radius:50%;background:#1D9E75;display:inline-block;"></span>Jirawan · 6 สาขา</div>
+      <div class="sup-row"><span style="color:var(--text2);">Offline Actual</span><span>23.59M / TG 36.53M</span></div>
+      <div class="sup-row"><span style="color:var(--text2);">%Achieve Offline</span><span><span class="badge bad">64.6%</span></span></div>
+      <div class="sup-row"><span style="color:var(--text2);">Online Actual</span><span>11.62M / TG 16.53M</span></div>
+      <div class="sup-row"><span style="color:var(--text2);">%Achieve Online</span><span><span class="badge warn">70.3%</span></span></div>
+      <div class="sup-row"><span style="color:var(--text2);">AVG Setup Time</span><span>292 นาที</span></div>
+    </div>
+    <div class="sup-card">
+      <div class="sup-name"><span style="width:10px;height:10px;border-radius:50%;background:#BA7517;display:inline-block;"></span>Panchalisa · 5 สาขา</div>
+      <div class="sup-row"><span style="color:var(--text2);">Offline Actual</span><span>34.57M / TG 48.32M</span></div>
+      <div class="sup-row"><span style="color:var(--text2);">%Achieve Offline</span><span><span class="badge warn">71.6%</span></span></div>
+      <div class="sup-row"><span style="color:var(--text2);">Online Actual</span><span>6.82M / TG 11.92M</span></div>
+      <div class="sup-row"><span style="color:var(--text2);">%Achieve Online</span><span><span class="badge bad">57.2%</span></span></div>
+      <div class="sup-row"><span style="color:var(--text2);">AVG Setup Time</span><span>301 นาที</span></div>
+    </div>
+  </div>
+
+  <!-- Charts overview -->
+  <div class="two">
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-title">Offline Actual vs TG · ทุกสาขา</div>
+      <div class="leg">
+        <span><span class="dot" style="background:#185FA5;"></span>Actual Offline</span>
+        <span><span class="dot" style="background:#B5D4F4;border:1.5px dashed #185FA5;"></span>TG Offline</span>
+      </div>
+      <div style="position:relative;height:240px;"><canvas id="allOffChart"></canvas></div>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-title">Online Actual vs TG · ทุกสาขา</div>
+      <div class="leg">
+        <span><span class="dot" style="background:#378ADD;"></span>Actual Online</span>
+        <span><span class="dot" style="background:#C5E0F7;border:1.5px dashed #378ADD;"></span>TG Online</span>
+      </div>
+      <div style="position:relative;height:240px;"><canvas id="allOnChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">AVG Setup Time · ทุกสาขา</div>
+    <div class="leg">
+      <span><span class="dot" style="background:var(--green);"></span>≥255 นาที</span>
+      <span><span class="dot" style="background:var(--red);"></span>&lt;255 นาที</span>
+    </div>
+    <div style="position:relative;height:200px;"><canvas id="allSetupChart"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">ตารางสรุปทุกสาขา</div>
+    <div style="overflow-x:auto;">
+    <table class="tbl">
+      <thead><tr>
+        <th>Plant</th><th>Store</th><th>Supervisor</th>
+        <th>Offline Actual</th><th>TG Offline</th><th>%Ach Off</th>
+        <th>Online Actual</th><th>TG Online</th><th>%Ach On</th>
+        <th>%Cost Off</th><th>%Cost On</th><th>Setup</th><th>Ship</th>
+      </tr></thead>
+      <tbody id="allTableBody"></tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- Supervisor detail panel -->
+<div id="panelSup" style="display:none;">
+  <div class="card">
+    <div class="card-title" id="supDetailTitle">เลือกสาขา</div>
+    <div class="store-row" id="storeBtns"></div>
+    <div id="storeDetail"></div>
+  </div>
+  <div class="two">
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-title">Offline Actual vs TG</div>
+      <div class="leg">
+        <span><span class="dot" style="background:#185FA5;"></span>Actual Offline</span>
+        <span><span class="dot" style="background:#B5D4F4;border:1.5px dashed #185FA5;"></span>TG Offline</span>
+      </div>
+      <div style="position:relative;height:240px;"><canvas id="supOffChart"></canvas></div>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-title">Online Actual vs TG</div>
+      <div class="leg">
+        <span><span class="dot" style="background:#378ADD;"></span>Actual Online</span>
+        <span><span class="dot" style="background:#C5E0F7;border:1.5px dashed #378ADD;"></span>TG Online</span>
+      </div>
+      <div style="position:relative;height:240px;"><canvas id="supOnChart"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">AVG Setup Time</div>
+    <div class="leg">
+      <span><span class="dot" style="background:var(--green);"></span>≥255 นาที</span>
+      <span><span class="dot" style="background:var(--red);"></span>&lt;255 นาที</span>
+    </div>
+    <div style="position:relative;height:200px;"><canvas id="supSetupChart"></canvas></div>
+  </div>
+</div>
+
+</div>
+<script>
+const ALL=[
+  {sup:'Sasirach', plant:'1207',store:'HH', offDel:4541768, tgOff:8400000, onDel:1251642, tgOn:1907024, cOff:178545,cOn:110785,pOff:3.93,pOn:8.85, vTruck:46347,cbm:3.3,setup:238,ship:3.3},
+  {sup:'Sasirach', plant:'1236',store:'NT', offDel:4115234, tgOff:6150000, onDel:1245555, tgOn:591835,  cOff:139043,cOn:111897,pOff:3.38,pOn:8.98, vTruck:42211,cbm:2.9,setup:267,ship:3.1},
+  {sup:'Jirawan',  plant:'1215',store:'UD', offDel:4500598, tgOff:7000000, onDel:2485663, tgOn:3998175, cOff:213204,cOn:242226,pOff:4.74,pOn:9.74, vTruck:41096,cbm:3.2,setup:315,ship:3.2},
+  {sup:'Jirawan',  plant:'1216',store:'KK', offDel:4860877, tgOff:8300000, onDel:3082278, tgOn:4182301, cOff:211450,cOn:272270,pOff:4.35,pOn:8.83, vTruck:44129,cbm:3.3,setup:291,ship:3.6},
+  {sup:'Jirawan',  plant:'1219',store:'NM', offDel:5403878, tgOff:6000000, onDel:2521275, tgOn:3735137, cOff:251760,cOn:251760,pOff:4.66,pOn:9.99, vTruck:43071,cbm:3.3,setup:269,ship:3.2},
+  {sup:'Jirawan',  plant:'1237',store:'UN2',offDel:4257363, tgOff:8600000, onDel:1774984, tgOn:1985936, cOff:198183,cOn:165787,pOff:4.66,pOn:9.34, vTruck:44684,cbm:3.5,setup:293,ship:3.6},
+  {sup:'Jirawan',  plant:'1241',store:'SA', offDel:3048375, tgOff:3900000, onDel:984174,  tgOn:894329,  cOff:95494, cOn:82946, pOff:3.13,pOn:8.43, vTruck:47442,cbm:4.1,setup:332,ship:3.4},
+  {sup:'Jirawan',  plant:'1242',store:'SR', offDel:1517557, tgOff:2730000, onDel:766742,  tgOn:1736050, cOff:75796, cOn:85764, pOff:4.99,pOn:11.19,vTruck:36844,cbm:2.5,setup:249,ship:2.7},
+  {sup:'Panchalisa',plant:'1217',store:'CH', offDel:7018779, tgOff:10200000,onDel:1479368, tgOn:3406340, cOff:257253,cOn:103667,pOff:3.67,pOn:11.69,vTruck:49408,cbm:3.8,setup:316,ship:4.0},
+  {sup:'Panchalisa',plant:'1225',store:'PY', offDel:17077379,tgOff:23400000,onDel:1622970, tgOn:3498403, cOff:556952,cOn:120189,pOff:3.26,pOn:7.41, vTruck:64042,cbm:4.3,setup:303,ship:3.3},
+  {sup:'Panchalisa',plant:'1232',store:'RY', offDel:5217276, tgOff:6400000, onDel:1909811, tgOn:2682986, cOff:188683,cOn:124877,pOff:3.62,pOn:6.54, vTruck:55249,cbm:3.5,setup:326,ship:3.6},
+  {sup:'Panchalisa',plant:'1238',store:'CS', offDel:1993284, tgOff:3900000, onDel:1143568, tgOn:894329,  cOff:93285, cOn:113065,pOff:4.68,pOn:13.80,vTruck:32009,cbm:2.6,setup:251,ship:3.3},
+  {sup:'Panchalisa',plant:'1249',store:'CT', offDel:3267423, tgOff:4420000, onDel:661490,  tgOn:1341493, cOff:141100,cOn:45912, pOff:3.30,pOn:10.13,vTruck:72758,cbm:4.1,setup:307,ship:3.6},
+];
+
+const SUP_COLORS={Sasirach:'#185FA5',Jirawan:'#1D9E75',Panchalisa:'#BA7517'};
+function fmt(n){if(!n||isNaN(n))return'-';return n>=1000000?(n/1000000).toFixed(2)+'M':n>=1000?(n/1000).toFixed(1)+'K':n.toLocaleString();}
+function setupColor(v){return v>=255?'#1D9E75':'#E24B4A';}
+function shipBadge(v){return v<=3?'ok':v<=4?'warn':'bad';}
+function setupBadge(v){return v>=255?'ok':'bad';}
+function costBadge(v){return v<=4?'ok':v<=5?'warn':'bad';}
+function achBadge(p){return p>=90?'ok':p>=70?'warn':'bad';}
+function achLabel(p){return p>=90?'ถึงเป้า':p>=70?'ใกล้เป้า':'ต้องเร่ง';}
+function barColor(p){return p>=90?'#1D9E75':p>=70?'#EF9F27':'#E24B4A';}
+
+let currentTab='all', currentStore=ALL[0];
+let supOffInst, supOnInst, supSetupInst;
+
+function getStores(){return ALL.filter(s=>s.sup.toLowerCase()===currentTab);}
+
+function switchTab(tab,el){
+  currentTab=tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  if(tab==='all'){
+    document.getElementById('panelAll').style.display='';
+    document.getElementById('panelSup').style.display='none';
+  } else {
+    document.getElementById('panelAll').style.display='none';
+    document.getElementById('panelSup').style.display='';
+    const stores=getStores();
+    currentStore=stores[0];
+    document.getElementById('supDetailTitle').textContent='เลือกสาขา · '+tab.charAt(0).toUpperCase()+tab.slice(1);
+    renderStoreBtns();renderDetail();renderSupCharts();
+  }
+}
+
+function renderStoreBtns(){
+  const c=document.getElementById('storeBtns');c.innerHTML='';
+  getStores().forEach(s=>{
+    const b=document.createElement('button');
+    b.className='sbtn'+(s.store===currentStore.store?' active':'');
+    b.innerHTML=`<span style="font-size:10px;color:${SUP_COLORS[s.sup]};margin-right:3px;">●</span>${s.plant} ${s.store}`;
+    b.onclick=()=>{currentStore=s;renderStoreBtns();renderDetail();};
+    c.appendChild(b);
+  });
+}
+
+function tgBlock(actual,tg,label,color){
+  const p=(actual/tg*100).toFixed(1);
+  const w=Math.min(parseFloat(p),100);
+  return `<div class="mbox">
+    <div class="mbox-lbl">${label}</div>
+    <div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">
+      <span class="mbox-val" style="color:${color};">${fmt(actual)}</span>
+      <span style="font-size:11px;color:var(--text2);">/ TG ${fmt(tg)}</span>
+    </div>
+    <div style="margin-top:5px;"><span class="badge ${achBadge(parseFloat(p))}">${p}% ${achLabel(parseFloat(p))}</span></div>
+    <div class="tg-bar-wrap"><div class="tg-bar-fg" style="width:${w}%;background:${barColor(parseFloat(p))};"></div></div>
+  </div>`;
+}
+
+function renderDetail(){
+  const s=currentStore;
+  document.getElementById('storeDetail').innerHTML=`
+    <hr class="divider">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+      <span style="font-size:13px;font-weight:500;">Plant ${s.plant} · ${s.store}</span>
+      <span style="font-size:11px;padding:2px 8px;border-radius:99px;background:${SUP_COLORS[s.sup]}22;color:${SUP_COLORS[s.sup]};font-weight:500;">${s.sup}</span>
+    </div>
+    <div class="mgrid">
+      ${tgBlock(s.offDel,s.tgOff,'Offline Actual vs TG','#185FA5')}
+      ${tgBlock(s.onDel,s.tgOn,'Online Actual vs TG','#378ADD')}
+      <div class="mbox">
+        <div class="mbox-lbl">%Cost</div>
+        <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="badge ${costBadge(s.pOff)}">${s.pOff}% Offline</span>
+          <span class="badge ${s.pOn<=9?'ok':s.pOn<=11?'warn':'bad'}">${s.pOn}% Online</span>
+        </div>
+        <div style="margin-top:6px;font-size:11px;color:var(--text2);">${fmt(s.cOff)} / ${fmt(s.cOn)}</div>
+      </div>
+    </div>
+    <div class="mgrid4">
+      <div class="mbox"><div class="mbox-lbl">Value/Truck (Ex.YN)</div><div class="mbox-val">${fmt(s.vTruck)}</div></div>
+      <div class="mbox"><div class="mbox-lbl">AVG CBM</div><div class="mbox-val">${s.cbm}</div></div>
+      <div class="mbox">
+        <div class="mbox-lbl">AVG Setup Time</div>
+        <div class="mbox-val">${s.setup} <span style="font-size:12px;font-weight:400;">นาที</span></div>
+        <div style="margin-top:3px;"><span class="badge ${setupBadge(s.setup)}">${s.setup>=255?'ดี':'ต้องปรับ'}</span></div>
+      </div>
+      <div class="mbox">
+        <div class="mbox-lbl">AVG Ship+Repair</div>
+        <div class="mbox-val">${s.ship}</div>
+        <div style="margin-top:3px;"><span class="badge ${shipBadge(s.ship)}">${s.ship<=3?'ดี':s.ship<=4?'ปานกลาง':'ช้า'}</span></div>
+      </div>
+    </div>`;
+}
+
+/* All table */
+function renderAllTable(){
+  const rows=ALL.map(s=>{
+    const aOff=(s.offDel/s.tgOff*100).toFixed(1);
+    const aOn=(s.onDel/s.tgOn*100).toFixed(1);
+    return `<tr>
+      <td>${s.plant}</td><td><b>${s.store}</b></td>
+      <td><span style="font-size:10px;color:${SUP_COLORS[s.sup]};">●</span> ${s.sup}</td>
+      <td style="color:#185FA5;">${fmt(s.offDel)}</td><td>${fmt(s.tgOff)}</td>
+      <td><span class="badge ${achBadge(parseFloat(aOff))}">${aOff}%</span></td>
+      <td style="color:#378ADD;">${fmt(s.onDel)}</td><td>${fmt(s.tgOn)}</td>
+      <td><span class="badge ${achBadge(parseFloat(aOn))}">${aOn}%</span></td>
+      <td><span class="badge ${costBadge(s.pOff)}">${s.pOff}%</span></td>
+      <td><span class="badge ${s.pOn<=9?'ok':s.pOn<=11?'warn':'bad'}">${s.pOn}%</span></td>
+      <td><span class="badge ${setupBadge(s.setup)}">${s.setup}</span></td>
+      <td><span class="badge ${shipBadge(s.ship)}">${s.ship}</span></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('allTableBody').innerHTML=rows+`<tr class="total">
+    <td colspan="3">รวม</td>
+    <td style="color:#185FA5;">66.8M</td><td>99.4M</td><td><span class="badge warn">67.2%</span></td>
+    <td style="color:#378ADD;">20.9M</td><td>34.0M</td><td><span class="badge warn">61.5%</span></td>
+    <td>3.84%</td><td>-</td><td>292</td><td>3.4</td>
+  </tr>`;
+}
+
+const makeBarChart=(id,labels,actual,tg,actColor,tgColor)=>new Chart(document.getElementById(id),{
+  type:'bar',
+  data:{labels,datasets:[
+    {label:'Actual',data:actual,backgroundColor:actColor,borderRadius:3,barPercentage:0.55},
+    {label:'TG',data:tg,backgroundColor:tgColor,borderRadius:3,barPercentage:0.55,borderColor:actColor,borderWidth:1}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmt(c.raw)}}},scales:{x:{grid:{display:false},ticks:{font:{size:11},color:'#888780'}},y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:10},color:'#888780',callback:v=>fmt(v)}}}}
+});
+
+const makeSetupChart=(id,labels,data)=>new Chart(document.getElementById(id),{
+  type:'bar',
+  data:{labels,datasets:[{label:'Setup',data,backgroundColor:data.map(v=>setupColor(v)),borderRadius:3,barPercentage:0.6}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.raw+' นาที'}}},scales:{x:{grid:{display:false},ticks:{font:{size:11},color:'#888780'}},y:{min:0,max:380,grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:10},color:'#888780',callback:v=>v+' นาที'}}}}
+});
+
+// All charts (static, all 13 stores)
+makeBarChart('allOffChart',ALL.map(s=>s.store),ALL.map(s=>s.offDel),ALL.map(s=>s.tgOff),'#185FA5','#B5D4F4');
+makeBarChart('allOnChart', ALL.map(s=>s.store),ALL.map(s=>s.onDel), ALL.map(s=>s.tgOn), '#378ADD','#C5E0F7');
+makeSetupChart('allSetupChart',ALL.map(s=>s.store),ALL.map(s=>s.setup));
+
+function renderSupCharts(){
+  const stores=getStores();
+  const labels=stores.map(s=>s.store);
+  if(supOffInst){supOffInst.destroy();}
+  if(supOnInst){supOnInst.destroy();}
+  if(supSetupInst){supSetupInst.destroy();}
+  supOffInst=makeBarChart('supOffChart',labels,stores.map(s=>s.offDel),stores.map(s=>s.tgOff),'#185FA5','#B5D4F4');
+  supOnInst=makeBarChart('supOnChart',labels,stores.map(s=>s.onDel),stores.map(s=>s.tgOn),'#378ADD','#C5E0F7');
+  supSetupInst=makeSetupChart('supSetupChart',labels,stores.map(s=>s.setup));
+}
+
+renderAllTable();
+</script>
+</body>
+</html>
